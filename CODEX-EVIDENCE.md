@@ -30,7 +30,7 @@ GitHub Actions repeats unit tests, the production build and Playwright checks fo
 
 **Understand and plan.** The follow-up request was to let a child practise maths and puzzles with their own character, including on a large display. We chose untimed rounds, three levels per game, a useful hint after incorrect maths answers and a locally generated keepsake. No learning outcomes have been measured.
 
-**Build and test.** Codex added [problem and puzzle generation](src/puzzles.js), [game interactions](src/learn.js), [responsive layouts](src/learn.css) and [PNG badges](src/badge.js). Maze generation builds a spanning tree and places stars on the route to the far corner. The current suite has 19 unit checks and 14 browser scenarios. [Generation tests](test/puzzles.test.js) check question ranges, choices, pairing, reachability and routes. [Playwright](test/learn.spec.js) finishes games, retries a mistake, downloads a badge and reopens a hand-drawn hero in an offline maths game.
+**Build and test.** Codex added [problem and puzzle generation](src/puzzles.js), [game interactions](src/learn.js), [responsive layouts](src/learn.css) and [PNG badges](src/badge.js). Maze generation builds a spanning tree and places stars on the route to the far corner. The current suite has 19 unit checks and 19 browser scenarios. [Generation tests](test/puzzles.test.js) check question ranges, choices, pairing, reachability and routes. [Playwright](test/learn.spec.js) finishes games, retries a mistake, downloads a badge and reopens a hand-drawn hero in an offline maths game.
 
 **Review.** Initial big-screen checks exposed vertical overflow on 1080p and 4K displays. After adjusting scaling, Codex measured all five games at twelve simulated viewport sizes and inspected screenshots. Tests cover a browser with fullscreen disabled. Device mirroring, physical TVs and real children were not tested.
 
@@ -51,6 +51,12 @@ Codex added a [family guide](https://deepeshbaid.github.io/drawalive/#learning) 
 **Test and review.** [Unit checks](test/studio.test.js) cover containment, colour replacement, synthetic edges and the audio signal. [Browser checks](test/studio.spec.js) exercise shapes, colour picking, touch emulation, preview, undo, a saved hero with networking disabled, and music switching in big-screen mode. Keyboard checks cover Ctrl+Z and Command+Z, cancelling an in-progress stroke and keeping pad edits intact while a dialog or the game has focus. The tests also caught an invalid ellipse call. The undo check requires exact alpha and allows one unit of rounding for translucent RGB values. The offline check compares every channel to an independent PNG decode. No physical speaker or touchscreen testing was performed.
 
 **Document, ship and automate.** See the [robot preview](docs/enhance.png) and [drawing instructions](README.md). The Pages workflow includes the new tests and bundles the weights into the offline release.
+
+## Moving pieces on the drawing pad
+
+The original pad flattened every stroke, so placing a new arm over a body made it impossible to adjust the arm independently. [The editor](src/pieces.js) keeps cropped images in drawing order and shares their pixels across move and undo operations. It checks enclosed areas so the centre of an unfilled shape is draggable. Selection outlines sit outside the canvas used for the games. [The thumbnail strip](docs/select.png) makes covered parts accessible.
+
+[Browser tests](test/move.spec.js) cover dragging, stacking, keyboard positioning, group movement, edge limits, cancellation, Undo, thin lines, touch emulation and an offline save with a completely covered piece. Saved games include covered pixels, so review the pieces before sharing. Starters, uploads and applied enhancement previews each form one image. Undo can recover the separate pieces after enhancement in the current session.
 
 ## Model record
 

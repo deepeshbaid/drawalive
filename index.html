@@ -72,6 +72,13 @@
             <button data-tool="shape">
               <i data-lucide="shapes"></i>Shapes
             </button>
+            <button
+              data-tool="select"
+              id="selectPiece"
+              title="Select and move pieces"
+            >
+              <i data-lucide="move"></i>Select
+            </button>
             <button data-tool="fill">
               <i data-lucide="paint-bucket"></i>Fill
             </button>
@@ -115,20 +122,33 @@
           <p id="paintHint" hidden>
             Pick a colour and tap inside a closed shape.
           </p>
+          <p id="moveHint" hidden></p>
           <div class="paper">
             <canvas
               id="paper"
+              tabindex="-1"
               aria-label="Drawing pad"
               width="600"
               height="500"
-            ></canvas
-            ><button
-              id="shuffle"
-              title="Next starter"
-              aria-label="Next starter"
-            >
+            ></canvas>
+            <div id="selection" hidden aria-hidden="true"></div>
+            <button id="shuffle" title="Next starter" aria-label="Next starter">
               <i data-lucide="shuffle"></i>
             </button>
+          </div>
+          <div id="arrange" hidden>
+            <div id="pieces" role="group" aria-label="Drawing pieces"></div>
+            <div class="row">
+              <button
+                id="multi"
+                aria-pressed="false"
+                title="Select several pieces together"
+              >
+                Multi
+              </button>
+              <button id="toBack">To back</button>
+              <button id="toFront">To front</button>
+            </div>
           </div>
           <div class="row colourBar">
             <div class="palette row between" id="palette"></div>

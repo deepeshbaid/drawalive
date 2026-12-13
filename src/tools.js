@@ -1,5 +1,6 @@
 import { $, notice } from "./util";
-import { bucket, rgb } from "./ink";
+import { surface } from "./pieces";
+import { rgb } from "./ink";
 import { inks } from "./art";
 
 function shape(ctx, kind, start, end, solid) {
@@ -56,7 +57,7 @@ function shape(ctx, kind, start, end, solid) {
   if (solid && kind !== "line") ctx.fill();
   else ctx.stroke();
 }
-export function drawingTools(pad, { pause, refresh, remember, xy }) {
+export function drawingTools(pad, { pause, pieces, xy }) {
   const paper = pad.canvas;
   let ink = inks[0],
     gesture = null,
@@ -65,6 +66,8 @@ export function drawingTools(pad, { pause, refresh, remember, xy }) {
   const tools = [...document.querySelectorAll("[data-tool]")];
   const shapes = [...document.querySelectorAll("[data-shape]")];
   function choose(name) {
+    if (gesture) finish({ pointerId: gesture.id }, false);
+    pieces.setMoving(name === "select");
     tool = name;
     for (const b of tools)
       b.setAttribute("aria-pressed", name === b.dataset.tool);
@@ -75,12 +78,14 @@ export function drawingTools(pad, { pause, refresh, remember, xy }) {
     $("shapeHint").textContent =
       kind === "line"
         ? "Drag to draw a line."
-        : "Drag to size a shape or tap to stamp it.";
+        : "Tap or drag. Use Select to move.";
     $("paintHint").hidden = name !== "fill";
     $("weight").hidden =
+      name === "select" ||
       name === "fill" ||
       (name === "shape" && $("solid").checked && kind !== "line");
-    paper.style.cursor = name === "fill" ? "cell" : "crosshair";
+    paper.style.cursor =
+      name === "select" ? "grab" : name === "fill" ? "cell" : "crosshair";
   }
   tools.forEach((b) => (b.onclick = () => choose(b.dataset.tool)));
   shapes.forEach(
@@ -125,42 +130,36 @@ export function drawingTools(pad, { pause, refresh, remember, xy }) {
     if (gesture || e.button !== 0) return;
     pause();
     const start = point(e);
-    const before = pad.getImageData(0, 0, 600, 500);
+    if (tool === "select") return pieces.begin(e, start);
     if (tool === "fill") {
-      const data = pad.getImageData(0, 0, 600, 500);
-      if (!bucket(data, ...start, rgb(ink)))
-        return notice(
-          "Tap inside a closed shape. Check for gaps in the outline.",
-        );
-      remember(before);
-      pad.putImageData(data, 0, 0);
-      refresh();
+      if (!pieces.fill(...start, rgb(ink)))
+        notice("Tap inside a closed shape. Check for gaps in the outline.");
       return;
     }
+    const ctx = surface();
     paper.setPointerCapture(e.pointerId);
     gesture = {
       id: e.pointerId,
       mode: tool,
       kind,
       start,
-      before,
+      ctx,
       solid: $("solid").checked,
       previous: start,
     };
-    pad.save();
-    pad.lineCap = pad.lineJoin = "round";
-    pad.strokeStyle = pad.fillStyle = ink;
-    pad.lineWidth = Number($("size").value);
-    pad.globalCompositeOperation =
-      tool === "erase" ? "destination-out" : "source-over";
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.strokeStyle = ctx.fillStyle = ink;
+    ctx.lineWidth = Number($("size").value);
     paint(e);
   };
   function paint(e) {
+    if (tool === "select") return pieces.move(e, point(e));
     if (!gesture || gesture.id !== e.pointerId) return;
     const g = gesture,
+      ctx = g.ctx,
       to = point(e);
     if (g.mode === "shape") {
-      pad.putImageData(g.before, 0, 0);
+      ctx.clearRect(0, 0, 600, 500);
       let [a, b] = [g.start, to];
       if (Math.hypot(to[0] - a[0], to[1] - a[1]) < 6) {
         const x = Math.min(520, Math.max(80, a[0])),
@@ -169,23 +168,32 @@ export function drawingTools(pad, { pause, refresh, remember, xy }) {
         b = [x + 70, y + 70];
         if (g.kind === "line") a[1] = b[1] = y;
       }
-      shape(pad, g.kind, a, b, g.solid);
+      shape(ctx, g.kind, a, b, g.solid);
     } else {
-      pad.beginPath();
-      pad.moveTo(...g.previous);
-      pad.lineTo(to[0] + 0.05, to[1]);
-      pad.stroke();
+      ctx.beginPath();
+      ctx.moveTo(...g.previous);
+      ctx.lineTo(to[0] + 0.05, to[1]);
+      ctx.stroke();
       g.previous = to;
     }
+    pieces.render();
+    pad.save();
+    if (g.mode === "erase") pad.globalCompositeOperation = "destination-out";
+    pad.drawImage(ctx.canvas, 0, 0);
+    pad.restore();
   }
   function finish(e, commit) {
+    if (tool === "select") {
+      if (commit) pieces.move(e, point(e), true);
+      else pieces.cancel(e.pointerId);
+      return;
+    }
     if (!gesture || gesture.id !== e.pointerId) return;
-    if (commit) paint(e);
-    pad.restore();
-    if (commit) remember(gesture.before);
-    else pad.putImageData(gesture.before, 0, 0);
+    if (commit) {
+      paint(e);
+      pieces.add(gesture.ctx, gesture.mode === "erase");
+    } else pieces.render();
     gesture = null;
-    refresh();
   }
   paper.onpointermove = paint;
   paper.onpointerup = (e) => finish(e, true);
@@ -195,10 +203,6 @@ export function drawingTools(pad, { pause, refresh, remember, xy }) {
     if (
       e.defaultPrevented ||
       e.isComposing ||
-      !(e.ctrlKey || e.metaKey) ||
-      e.shiftKey ||
-      e.altKey ||
-      e.key.toLowerCase() !== "z" ||
       $("dialog").open ||
       studio.inert ||
       e.target.isContentEditable ||
@@ -206,8 +210,20 @@ export function drawingTools(pad, { pause, refresh, remember, xy }) {
       (e.target !== document.body && !studio.contains(e.target))
     )
       return;
+    if (pieces.nudge(e)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (
+      !(e.ctrlKey || e.metaKey) ||
+      e.shiftKey ||
+      e.altKey ||
+      e.key.toLowerCase() !== "z"
+    )
+      return;
     e.preventDefault();
-    if (e.repeat) return;
+    if (e.repeat || pieces.cancel()) return;
     // Cancel the stroke under the pointer before touching committed history.
     if (gesture) finish({ pointerId: gesture.id }, false);
     else $("undo").click();

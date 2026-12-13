@@ -2,6 +2,7 @@ import "./style.css";
 import "./studio.css";
 import { music } from "./music";
 import { enhance } from "./boost";
+import { createPieces } from "./pieces";
 import { drawingTools } from "./tools";
 import "./learn.css";
 import "./about.css";
@@ -9,6 +10,7 @@ import { setupPlayground } from "./learn";
 import {
   createIcons,
   PencilLine,
+  Move,
   CircleHelp,
   Volume2,
   Download,
@@ -58,6 +60,7 @@ import { bounds, cutPaper, worlds, validate, tick, fresh } from "./game";
 createIcons({
   icons: {
     PencilLine,
+    Move,
     CircleHelp,
     Volume2,
     Download,
@@ -103,8 +106,7 @@ hero.width = hero.height = 480;
 hero.getContext("2d").scale(3, 3);
 ctx.scale(2, 2);
 const previews = worlds.map(scene),
-  keys = new Set(),
-  undos = [];
+  keys = new Set();
 let playground;
 let level = 0,
   custom = [[], [], []],
@@ -134,10 +136,6 @@ function tone(hz, d = 0.1, delay = 0) {
   osc.start(at);
   osc.stop(at + d);
 }
-function remember(before = pad.getImageData(0, 0, 600, 500)) {
-  undos.push(before);
-  if (undos.length > 16) undos.shift();
-}
 function refresh() {
   const b = bounds(pad.getImageData(0, 0, 600, 500).data, 600, 500);
   const c = hero.getContext("2d");
@@ -150,7 +148,7 @@ function refresh() {
       h = b[3] * ratio;
     c.drawImage(paper, ...b, (160 - w) / 2, 155 - h, w, h);
   }
-  $("undo").disabled = !undos.length;
+  $("undo").disabled = !pieces.canUndo();
   const little = $("littleHero").getContext("2d");
   little.clearRect(0, 0, 480, 480);
   little.drawImage(hero, 0, 0);
@@ -164,35 +162,28 @@ const xy = (e, node, w, h) => {
     ((e.clientY - r.top) * h) / r.height,
   ];
 };
-const resetTools = drawingTools(pad, { pause, refresh, remember, xy });
+const pieces = createPieces(pad, refresh, pause);
+const resetTools = drawingTools(pad, { pause, pieces, xy });
 $("boost").onclick = () => {
   if (!hasInk) return;
   pause();
   enhance(pad, (canvas) => {
-    remember();
     pad.clearRect(0, 0, 600, 500);
     pad.drawImage(canvas, 0, 0);
-    refresh();
+    pieces.replace();
     notice("Hero updated! Use Undo to get the original back.");
   });
 };
-$("undo").onclick = () => {
-  if (undos.length) {
-    pad.putImageData(undos.pop(), 0, 0);
-    refresh();
-  }
-};
+$("undo").onclick = pieces.undo;
 $("shuffle").onclick = () => {
-  remember();
   starter(pad, ++mark % 3);
-  refresh();
+  pieces.replace();
   reset();
 };
 $("draw").onclick = $("clear").onclick = () => {
-  remember();
   pad.clearRect(0, 0, 600, 500);
   resetTools();
-  refresh();
+  pieces.replace();
   reset();
   notice("Draw on the dotted paper. Your hero will appear in the game.");
 };
@@ -233,10 +224,9 @@ $("file").onchange = async (e) => {
     clean();
     $("amount").oninput = clean;
     $("apply").onclick = () => {
-      remember();
       pad.clearRect(0, 0, 600, 500);
       pad.drawImage($("preview"), 0, 0);
-      refresh();
+      pieces.replace();
       reset();
       $("dialog").close();
     };
@@ -417,7 +407,7 @@ $("why").onclick = pause;
 $("guide").onclick = () => {
   pause();
   modal(
-    "<h2>From paper to playground</h2><ol><li>Play with the cat, shuffle for another starter, or choose Draw new. You can also upload a photo of an original drawing on light paper.</li><li>Pick Shapes to stamp or drag a shape. Check Solid for a filled shape, or choose Fill, pick a colour and tap inside an outline. Use AI enhance to preview a local cleanup or sticker. Press Ctrl+Z (⌘Z on Mac) or tap Undo to reverse your last drawing edit.</li><li>Tap the music note to play or stop the tune. The speaker controls game effects separately.</li><li>Choose Star Run, Number Hop, Times Trail, Star Maze or Twin Hunt. Big screen opens just the playground. Use Exit or Esc to return.</li><li>In the maths games, choose an answer or use the arrow keys and Enter. Try Hint and choose a difficulty below the game. Finish a maths or puzzle round to save a badge with your drawing. In Star Maze, collect the stars in order with the arrows or swipe. In Twin Hunt, match the symbols on your heroes.</li><li>In Star Run, move with ← and →. Jump with Space or ↑. On a phone, hold a direction and tap Jump with your other thumb.</li><li>Collect all three stars and run to the pink flag. A fall keeps your stars.</li><li>Use Edit level to draw extra platforms. Switch to 2 players for a friend on the same keyboard using A, D and W.</li><li>Save game downloads a playable HTML file with the drawing and levels. Share it only if you have permission to share the artwork.</li></ol>",
+    "<h2>From paper to playground</h2><ol><li>Play with the cat, shuffle for another starter, or choose Draw new. You can also upload a photo of an original drawing on light paper.</li><li>Pick Shapes to stamp or drag a shape. Check Solid for a filled shape, or choose Fill, pick a colour and tap inside an outline. </li><li>Choose Select and drag a piece. Tap its picture below the pad if it’s hidden. Turn on Multi and tap several pictures to move them together. Use To front or To back to stack them. Arrow keys move a selection by one pixel, or ten with Shift.</li><li>Use AI enhance to preview a local cleanup or sticker. Press Ctrl+Z (⌘Z on Mac) or tap Undo to reverse your last drawing edit.</li><li>Tap the music note to play or stop the tune. The speaker controls game effects separately.</li><li>Choose Star Run, Number Hop, Times Trail, Star Maze or Twin Hunt. Big screen opens just the playground. Use Exit or Esc to return.</li><li>In the maths games, choose an answer or use the arrow keys and Enter. Try Hint and choose a difficulty below the game. Finish a maths or puzzle round to save a badge with your drawing. In Star Maze, collect the stars in order with the arrows or swipe. In Twin Hunt, match the symbols on your heroes.</li><li>In Star Run, move with ← and →. Jump with Space or ↑. On a phone, hold a direction and tap Jump with your other thumb.</li><li>Collect all three stars and run to the pink flag. A fall keeps your stars.</li><li>Use Edit level to draw extra platforms. Switch to 2 players for a friend on the same keyboard using A, D and W.</li><li>Save game downloads a playable HTML file with the drawing, including covered pieces, and levels. Share it only if you have permission to share the artwork.</li></ol>",
   );
 };
 $("share").onclick = () => {
@@ -430,10 +420,11 @@ $("share").onclick = () => {
       two,
       ...playground.selection(),
       drawing: paper.toDataURL(),
+      pieces: pieces.save(),
     },
     "DrawAlive",
   );
-  notice("Your game file includes your hero and all five games.");
+  notice("Saved all five games and every piece, including covered ones.");
 };
 let oldClock = "",
   oldScore = -1;
@@ -494,6 +485,7 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 starter(pad);
+let records;
 if (snapshot) {
   try {
     validate(snapshot);
@@ -503,9 +495,17 @@ if (snapshot) {
     level = snapshot.level;
     custom = snapshot.custom;
     two = !!snapshot.two;
+    records = snapshot.pieces;
   } catch {
     notice("Could not read that game. Loaded a starter.");
   }
+}
+try {
+  await pieces.load(records);
+} catch {
+  notice(
+    "Could not restore separate pieces. You can still move the whole drawing.",
+  );
 }
 refresh();
 reset();

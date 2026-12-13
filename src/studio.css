@@ -62,8 +62,75 @@ button[data-music][aria-pressed="false"]:after {
   border-radius: 10px;
   min-height: 36px;
 }
-#drawingTools [data-tool="shape"] {
-  flex: 1.3;
+#drawingTools button {
+  flex-direction: column;
+  font-size: 12px;
+  min-width: 0;
+}
+#moveHint,
+#arrange {
+  max-width: 390px;
+  margin: 0 auto 10px;
+}
+#moveHint {
+  min-height: 34px;
+  text-align: center;
+  color: #504966;
+  font-size: 13px;
+  line-height: 17px;
+}
+#selection {
+  position: absolute;
+  pointer-events: none;
+  outline: 2px dashed #6235ce;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #fffe;
+  border-radius: 3px;
+}
+#pieces {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 1px;
+}
+#pieces canvas {
+  pointer-events: none;
+}
+#arrange button {
+  border-radius: 10px;
+  border: 1.5px solid #ded8f7;
+  background: #f3f0ff;
+  font-size: 13px;
+  font-weight: 850;
+  min-height: 36px;
+  flex: 1;
+  padding: 5px 2px;
+}
+#arrange .row {
+  gap: 6px;
+}
+#pieces button {
+  flex: 0 0 43px;
+  background: #efedf7;
+  padding: 3px;
+}
+#arrange button[aria-pressed="true"] {
+  background: var(--violet);
+  color: white;
+  border-color: var(--line);
+}
+#pieces button[aria-pressed="true"] {
+  background: #e8ddff;
+  border-color: var(--violet);
+  box-shadow: inset 0 0 0 1px var(--violet);
+}
+@media (max-width: 360px) {
+  #drawingTools button {
+    font-size: 11px;
+  }
+  #drawingTools {
+    gap: 3px;
+  }
 }
 #drawingTools button[aria-pressed="true"],
 .geometry button[aria-pressed="true"],
@@ -213,12 +280,7 @@ button[data-music][aria-pressed="false"]:after {
   color: var(--muted);
   font-size: 14px;
 }
-@media (max-width: 1100px) {
-  #drawingTools button {
-    flex-direction: column;
-    font-size: 12px;
-  }
-}
+
 @media (max-width: 810px) {
   #music {
     min-width: 36px;

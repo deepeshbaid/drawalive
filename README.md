@@ -18,9 +18,12 @@ DrawAlive turns an original sketch into the hero of five games. Draw on the pad,
 
 1. Select **Draw new → Shapes**. Tap to stamp a shape or drag to size it. An oval, rectangle, triangle, star, heart and straight line are available. Check **Solid** to fill a shape as you draw it.
 2. Select **Fill**, pick a swatch or the rainbow colour picker, and tap inside an outline. Close any gaps first. A tap on the open transparent background leaves it clear so the game can cut out the character.
-3. Open **AI enhance** to compare your original with a preview. **Clean lines** uses a small neural network running in your browser to smooth local edges. **Colour in** adds colours to closed, empty areas. **Sticker** adds shading and a white border. These last two effects use drawing algorithms. Try Undo if you change your mind.
-4. Press **Ctrl+Z** (⌘Z on Mac) in the drawing pad to undo the last edit. During a stroke, the shortcut cancels just that stroke. The pad keeps up to 16 edits.
-5. Toggle the music note for an original looping tune. Music starts off and stops while the tab is hidden. The speaker controls game sounds separately. Big screen has its own music switch.
+3. Choose **Select** and drag a shape or pen stroke. Pick a thumbnail below the pad to reach a covered piece. Use **To front** or **To back** to change the order. Turn on **Multi**, select several thumbnails and drag any selected piece to move them together. Arrow keys move the selection one pixel at a time. Hold Shift for ten pixels.
+4. Open **AI enhance** to compare your original with a preview. **Clean lines** uses a small neural network running in your browser to smooth local edges. **Colour in** adds colours to closed, empty areas. **Sticker** adds shading and a white border. These last two effects use drawing algorithms. Applying a preview joins the pieces. Undo restores them.
+5. Press **Ctrl+Z** (⌘Z on Mac) in the drawing pad to undo the last edit. During a stroke or drag, the shortcut cancels that action. The pad keeps up to 16 edits.
+6. Toggle the music note for an original looping tune. Music starts off and stops while the tab is hidden. The speaker controls game sounds separately. Big screen has its own music switch.
+
+![Select a part of a robot and drag it into place](docs/select.png)
 
 ![A robot drawn using the shapes and pen, with the local sticker preview](docs/enhance.png)
 
@@ -40,7 +43,7 @@ Open [How kids learn](https://deepeshbaid.github.io/drawalive/#learning) to see 
 
 Use the selector below each learning game to change difficulty. In maths, tap the answer, use arrows and Enter, or press 1–3 for the left, middle or right choice. Hints show counters, crossed-out units or rows. Wrong guesses cost no stars. The four learning games have no timer. Complete a round and choose **Save badge** to download a PNG with your hero.
 
-**Save game** includes the drawing, platform edits, game selection and current difficulty. Learning games begin fresh rounds when reopened or switched. Old downloads keep their original code. Create a new download to include these games.
+**Save game** includes every drawing piece (even ones covered by other pieces), platform edits, game selection and current difficulty. Learning games begin fresh rounds when reopened or switched. Old downloads keep their original code. Create a new download to include these games.
 
 ![Number Hop in big-screen mode](docs/number-hop.png)
 
@@ -63,4 +66,4 @@ Run `npm test` for the pure logic. Run `npm run build` before `npm run e2e` for 
 
 ## Limits and privacy
 
-Paper removal uses a border flood fill and works best on evenly lit, plain paper. Drawings become a single moving sprite with animated feet. Two-player mode needs a shared keyboard. Reloading loses unsaved edits. The portable file includes the artwork and level data, never the original upload. Use artwork you can share.
+Paper removal uses a border flood fill and works best on evenly lit, plain paper. Starters and uploads each move as one piece. A fill inside a closed shape travels with it. A fill enclosed by several strokes can become a separate piece. The editor supports up to 256 pieces and eight million pixels across their cropped images. During play, drawings become a single moving sprite with animated feet. Two-player mode needs a shared keyboard. Reloading loses unsaved edits. The portable file includes the artwork and level data, never the original upload. Use artwork you can share.

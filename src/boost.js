@@ -53,7 +53,7 @@ export function enhance(pad, apply) {
  <figure><canvas width="600" height="500" id="after"></canvas><figcaption>Preview</figcaption></figure></div>
  <div id="styles"><button>Clean lines</button><button>Colour in</button><button>Sticker</button></div>
  <p id="styleNote" role="status"></p>
- <div class="row between"><button id="cancelBoost">Keep original</button><button class="primary" id="useBoost">Use preview</button></div>`);
+ <p>Using the preview joins all pieces into one. Undo brings them back.</p><div class="row between"><button id="cancelBoost">Keep original</button><button class="primary" id="useBoost">Use preview</button></div>`);
   $("before").getContext("2d").drawImage(pad.canvas, 0, 0);
   const image = pad.getImageData(0, 0, 600, 500);
   tidy(image);
