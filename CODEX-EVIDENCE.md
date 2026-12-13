@@ -26,6 +26,16 @@ Paper removal uses a border flood fill and works best on evenly lit, plain paper
 
 GitHub Actions repeats unit tests, the production build and Playwright checks for pull requests and pushes to main. Only a passing main build is eligible for deployment. The live site is a static build with no application server.
 
+## Learning games and big screen
+
+**Understand and plan.** The follow-up request was to let a child practise maths and puzzles with their own character, including on a large display. We chose untimed rounds, three levels per game, a useful hint after incorrect maths answers and a locally generated keepsake. No learning outcomes have been measured.
+
+**Build and test.** Codex added [problem and puzzle generation](src/puzzles.js), [game interactions](src/learn.js), [responsive layouts](src/learn.css) and [PNG badges](src/badge.js). Maze generation builds a spanning tree and places stars on the route to the far corner. The current suite has 14 unit checks and 7 browser scenarios. [Generation tests](test/puzzles.test.js) check question ranges, choices, pairing, reachability and routes. [Playwright](test/learn.spec.js) finishes games, retries a mistake, downloads a badge and reopens a hand-drawn hero in an offline maths game.
+
+**Review.** Initial big-screen checks exposed vertical overflow on 1080p and 4K displays. After adjusting scaling, Codex measured all five games at twelve simulated viewport sizes and inspected screenshots. Tests cover a browser with fullscreen disabled. Device mirroring, physical TVs and real children were not tested.
+
+**Document, ship and automate.** The [guide](README.md) includes [Number Hop](docs/number-hop.png), [Star Maze](docs/maze.png) and [a badge](docs/badge.png). The existing Pages workflow repeats the expanded suite before publishing the same public URL.
+
 ## Model record
 
 Codex, GPT-6 family. Precise variant and reasoning-effort settings were not visible to verify. No model switching is claimed. Coding, review and browser inspection were Codex-assisted. Programmatic checks handle repeat verification. All examples and test data are fictional. No interviews or independent user testing were conducted.

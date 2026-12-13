@@ -1,6 +1,6 @@
 # DrawAlive
 
-DrawAlive turns an original sketch into a tiny platform adventure. Draw on the pad, cut a character out of a photo of light paper, or start with the scarf-wearing cat.
+DrawAlive turns an original sketch into the hero of five games. Draw on the pad, cut a character out of a photo of light paper, or start with the scarf-wearing cat.
 
 [Open DrawAlive](https://deepeshbaid.github.io/drawalive/) · [Codex evidence pack](CODEX-EVIDENCE.md) · [Checks and deployments](https://github.com/deepeshbaid/drawalive/actions)
 
@@ -13,6 +13,26 @@ DrawAlive turns an original sketch into a tiny platform adventure. Draw on the p
 3. Choose **Draw new**, or upload a PNG, JPEG or WebP under 15 MB. Adjust paper removal before accepting the preview.
 4. In Edit level drag to add a platform. Two players can share a keyboard with arrows for P1 and A, D and W for P2.
 5. Use **Save game** in the production build. Open the resulting HTML in a desktop browser to play with the drawing and levels offline. Only open files from trusted people.
+
+## Learn with your hero
+
+Pick a game above the playground. **Big screen** fills the browser and requests fullscreen where supported. Choose Exit or press Esc to get back to the drawing pad. For a TV or projector, mirror or connect a computer and use the computer keyboard. The app has no built-in casting or TV remote integration.
+
+| Game | How to play |
+| --- | --- |
+| Star Run | Jump across three worlds. This is the original platform game with co-op and editable levels. |
+| Number Hop | Pick one of three answers and watch the hero jump. Start with addition to 10 or try mixed addition and subtraction to 20 or 100. |
+| Times Trail | Practise the 2, 5 and 10 tables, then multiplication through 10 or multiplication and exact division through 12. |
+| Star Maze | Follow the highlighted paths to three stars. Swipe one step, tap a neighbouring tile or use the arrows. Hint points to the next turn. |
+| Twin Hunt | Flip cards and match pairs of your heroes by symbol. Hint shows the hidden cards briefly. Choose 3, 6 or 8 pairs. |
+
+Use the selector below each learning game to change difficulty. In maths, tap the answer, use arrows and Enter, or press 1–3 for the left, middle or right choice. Hints show counters, crossed-out units or rows. Wrong guesses cost no stars. The four learning games have no timer. Complete a round and choose **Save badge** to download a PNG with your hero.
+
+**Save game** includes the drawing, platform edits, game selection and current difficulty. Learning games begin fresh rounds when reopened or switched. Old downloads keep their original code. Create a new download to include these games.
+
+![Number Hop in big-screen mode](docs/number-hop.png)
+
+[Star Maze preview](docs/maze.png) · [Example badge](docs/badge.png)
 
 ## Local setup
 
