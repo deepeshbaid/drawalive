@@ -190,5 +190,27 @@ export function drawingTools(pad, { pause, refresh, remember, xy }) {
   paper.onpointermove = paint;
   paper.onpointerup = (e) => finish(e, true);
   paper.onlostpointercapture = paper.onpointercancel = (e) => finish(e, false);
+  const studio = paper.closest(".sheet");
+  addEventListener("keydown", (e) => {
+    if (
+      e.defaultPrevented ||
+      e.isComposing ||
+      !(e.ctrlKey || e.metaKey) ||
+      e.shiftKey ||
+      e.altKey ||
+      e.key.toLowerCase() !== "z" ||
+      $("dialog").open ||
+      studio.inert ||
+      e.target.isContentEditable ||
+      e.target.matches("input, textarea, select") ||
+      (e.target !== document.body && !studio.contains(e.target))
+    )
+      return;
+    e.preventDefault();
+    if (e.repeat) return;
+    // Cancel the stroke under the pointer before touching committed history.
+    if (gesture) finish({ pointerId: gesture.id }, false);
+    else $("undo").click();
+  });
   return reset;
 }

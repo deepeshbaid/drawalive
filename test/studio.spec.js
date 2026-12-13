@@ -48,6 +48,56 @@ test("shape outlines, bucket, custom colour, erase and undo", async ({
   await page.click("#undo");
   expect(await pixels(page)).toBe(outline);
 });
+test("Ctrl+Z and Command+Z undo pad edits one at a time in any game", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.click('[data-game="hop"]');
+  await page.click("#draw");
+  const blank = await pixels(page);
+  await page.click("#paper");
+  const mark = await pixels(page);
+  expect(mark).not.toBe(blank);
+  await page.click("#clear");
+  await page.keyboard.press("Control+z");
+  expect(await pixels(page)).toBe(mark);
+  await page.keyboard.press("Control+Shift+z");
+  expect(await pixels(page)).toBe(mark);
+  await page.keyboard.press("Meta+z");
+  expect(await pixels(page)).toBe(blank);
+  await page.keyboard.press("Control+z");
+  await expect(page.locator("#undo")).toBeDisabled();
+  await expect(page.locator('[data-game="hop"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+test("pad undo cancels an unfinished stroke and leaves dialogs and game controls alone", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.click("#draw");
+  const blank = await pixels(page);
+  const box = await page.locator("#paper").boundingBox();
+  await page.mouse.move(box.x + 40, box.y + 40);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 120, box.y + 110);
+  expect(await pixels(page)).not.toBe(blank);
+  await page.keyboard.press("Control+z");
+  await page.mouse.up();
+  expect(await pixels(page)).toBe(blank);
+  await page.click("#paper");
+  const mark = await pixels(page);
+  await page.click("#boost");
+  await page.keyboard.press("Control+z");
+  await page.click("#cancelBoost");
+  await page.locator("#size").focus();
+  await page.keyboard.press("Control+z");
+  await page.click("#expand");
+  await page.keyboard.press("Control+z");
+  await page.click("#expand");
+  expect(await pixels(page)).toBe(mark);
+});
 test("AI preview and badge-style edits stay local and export the exact hero", async ({
   page,
   context,

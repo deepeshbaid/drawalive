@@ -19,7 +19,8 @@ DrawAlive turns an original sketch into the hero of five games. Draw on the pad,
 1. Select **Draw new → Shapes**. Tap to stamp a shape or drag to size it. An oval, rectangle, triangle, star, heart and straight line are available. Check **Solid** to fill a shape as you draw it.
 2. Select **Fill**, pick a swatch or the rainbow colour picker, and tap inside an outline. Close any gaps first. A tap on the open transparent background leaves it clear so the game can cut out the character.
 3. Open **AI enhance** to compare your original with a preview. **Clean lines** uses a small neural network running in your browser to smooth local edges. **Colour in** adds colours to closed, empty areas. **Sticker** adds shading and a white border. These last two effects use drawing algorithms. Try Undo if you change your mind.
-4. Toggle the music note for an original looping tune. Music starts off and stops while the tab is hidden. The speaker controls game sounds separately. Big screen has its own music switch.
+4. Press **Ctrl+Z** (⌘Z on Mac) in the drawing pad to undo the last edit. During a stroke, the shortcut cancels just that stroke. The pad keeps up to 16 edits.
+5. Toggle the music note for an original looping tune. Music starts off and stops while the tab is hidden. The speaker controls game sounds separately. Big screen has its own music switch.
 
 ![A robot drawn using the shapes and pen, with the local sticker preview](docs/enhance.png)
 
