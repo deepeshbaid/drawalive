@@ -30,11 +30,15 @@ GitHub Actions repeats unit tests, the production build and Playwright checks fo
 
 **Understand and plan.** The follow-up request was to let a child practise maths and puzzles with their own character, including on a large display. We chose untimed rounds, three levels per game, a useful hint after incorrect maths answers and a locally generated keepsake. No learning outcomes have been measured.
 
-**Build and test.** Codex added [problem and puzzle generation](src/puzzles.js), [game interactions](src/learn.js), [responsive layouts](src/learn.css) and [PNG badges](src/badge.js). Maze generation builds a spanning tree and places stars on the route to the far corner. The current suite has 14 unit checks and 7 browser scenarios. [Generation tests](test/puzzles.test.js) check question ranges, choices, pairing, reachability and routes. [Playwright](test/learn.spec.js) finishes games, retries a mistake, downloads a badge and reopens a hand-drawn hero in an offline maths game.
+**Build and test.** Codex added [problem and puzzle generation](src/puzzles.js), [game interactions](src/learn.js), [responsive layouts](src/learn.css) and [PNG badges](src/badge.js). Maze generation builds a spanning tree and places stars on the route to the far corner. The current suite has 14 unit checks and 8 browser scenarios. [Generation tests](test/puzzles.test.js) check question ranges, choices, pairing, reachability and routes. [Playwright](test/learn.spec.js) finishes games, retries a mistake, downloads a badge and reopens a hand-drawn hero in an offline maths game.
 
 **Review.** Initial big-screen checks exposed vertical overflow on 1080p and 4K displays. After adjusting scaling, Codex measured all five games at twelve simulated viewport sizes and inspected screenshots. Tests cover a browser with fullscreen disabled. Device mirroring, physical TVs and real children were not tested.
 
 **Document, ship and automate.** The [guide](README.md) includes [Number Hop](docs/number-hop.png), [Star Maze](docs/maze.png) and [a badge](docs/badge.png). The existing Pages workflow repeats the expanded suite before publishing the same public URL.
+
+## Explaining the games to families
+
+Codex added a [family guide](https://deepeshbaid.github.io/drawalive/#learning) with an example counting question, a live copy of the drawing and five choices linking practice skills to gameplay. The [browser test](test/about.spec.js) checks drawing updates, navigation, mobile width, preserving the current maths hint and pausing Star Run. The guide was inspected in [desktop](docs/learning.png) and [phone](docs/phone.png) layouts and opened from an offline game file. These checks verify app behaviour. The examples describe practice opportunities without claiming measured educational benefits.
 
 ## Model record
 

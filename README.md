@@ -16,7 +16,7 @@ DrawAlive turns an original sketch into the hero of five games. Draw on the pad,
 
 ## Learn with your hero
 
-Pick a game above the playground. **Big screen** fills the browser and requests fullscreen where supported. Choose Exit or press Esc to get back to the drawing pad. For a TV or projector, mirror or connect a computer and use the computer keyboard. The app has no built-in casting or TV remote integration.
+Open [How kids learn](https://deepeshbaid.github.io/drawalive/#learning) to see your drawing in a counting activity you can try together. Choose a skill there to open its game, or pick a game above the playground. **Big screen** fills the browser and requests fullscreen where supported. Choose Exit or press Esc to get back to the drawing pad. For a TV or projector, mirror or connect a computer and use the computer keyboard. The app has no built-in casting or TV remote integration.
 
 | Game | How to play |
 | --- | --- |

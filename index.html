@@ -3,7 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="description" content="Turn your drawings into a game" />
+    <meta
+      name="description"
+      content="Kids draw their own hero and practise maths, memory and planning through five free games with visual hints and printable badges."
+    />
     <title>DrawAlive · Turn your drawings into a game</title>
     <link rel="icon" href="data:," />
   </head>
@@ -33,7 +36,10 @@
       <section class="intro">
         <h1>Draw it. <em>Play it.</em></h1>
         <p>
-          Draw a hero, then take it on an adventure through maths and puzzles!
+          Draw a hero to solve maths puzzles, find twins and explore mazes.
+          <a href="#learning" id="why"
+            >How kids learn <i data-lucide="arrow-down"></i
+          ></a>
         </p>
       </section>
       <div class="workbench">
@@ -190,6 +196,85 @@
         <h2>Choose a world</h2>
         <div id="levels"></div>
       </div>
+      <section id="learning" aria-labelledby="learningTitle" tabindex="-1">
+        <div class="about">
+          <h2 id="learningTitle">How kids learn <em>through play</em></h2>
+          <p>
+            Kids practise maths, memory and planning by helping a hero they drew
+            themselves. In Number Hop, a correct answer makes their hero leap. A
+            wrong guess brings up dots they can count before trying again.
+          </p>
+          <div class="example">
+            <div class="demo" aria-hidden="true">
+              <canvas id="littleHero" width="480" height="480"></canvas>
+              <div class="sum">
+                <span>3 + 2 = ?</span>
+                <div class="dots"><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+            <h3>Try it together</h3>
+            <p>
+              Ask your child, “Our hero found three purple gems and two gold
+              ones. How many is that? Can you show me how you counted?”
+            </p>
+          </div>
+        </div>
+        <div class="guideGames">
+          <h3>Pick a skill to practise</h3>
+          <button data-try="hop">
+            <i data-lucide="calculator"></i
+            ><span
+              ><strong
+                >Number Hop <small>Addition &amp; subtraction</small></strong
+              >Count both colours together to add. To subtract, count the dots
+              that aren’t crossed out.</span
+            ><i data-lucide="arrow-right"></i>
+          </button>
+          <button data-try="times">
+            <i data-lucide="x"></i
+            ><span
+              ><strong
+                >Times Trail
+                <small>Multiplication &amp; division</small></strong
+              >See how three rows of four dots make twelve. Share twelve dots
+              across three equal rows to work backwards.</span
+            ><i data-lucide="arrow-right"></i>
+          </button>
+          <button data-try="maze">
+            <i data-lucide="route"></i
+            ><span
+              ><strong>Star Maze <small>Planning</small></strong
+              >Plan a route to three stars. At a dead end, retrace your steps
+              and try a new turn.</span
+            ><i data-lucide="arrow-right"></i>
+          </button>
+          <button data-try="pairs">
+            <i data-lucide="copy"></i
+            ><span
+              ><strong>Twin Hunt <small>Visual memory</small></strong
+              >Spot the symbol on each hero and remember where its twin is
+              hiding.</span
+            ><i data-lucide="arrow-right"></i>
+          </button>
+          <button data-try="run">
+            <i data-lucide="flag"></i
+            ><span
+              ><strong
+                >Star Run <small>Timing &amp; problem-solving</small></strong
+              >Time a jump, then draw a new platform and test whether your hero
+              can reach the next star.</span
+            ><i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+        <p class="takeTime">
+          <i data-lucide="lightbulb"></i
+          ><span
+            >In the four maths and puzzle games, kids can choose a level, use
+            hints and retry without a timer. When they finish a round, they can
+            save a badge featuring their hero.</span
+          >
+        </p>
+      </section>
       <footer>
         Made for little doodles and big imaginations. Your drawings stay on this
         device.

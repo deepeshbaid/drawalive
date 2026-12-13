@@ -8,7 +8,9 @@ function bigScreen() {
   const set = (on) => {
     document.body.classList.toggle("big", on);
     document
-      .querySelectorAll("header,.intro,.sheet:not(.game),.levels,footer")
+      .querySelectorAll(
+        "header,.intro,.sheet:not(.game),.levels,#learning,footer",
+      )
       .forEach((el) => (el.inert = on));
     btn.setAttribute("aria-pressed", on);
     btn.querySelector("span").textContent = on ? "Exit" : "Big screen";
@@ -538,6 +540,16 @@ export function setupPlayground({
     start();
   }
   modes.forEach((b) => (b.onclick = () => choose(b.dataset.game)));
+  document.querySelectorAll("[data-try]").forEach((link) => {
+    const tab = modes.find((b) => b.dataset.game === link.dataset.try);
+    link.onclick = () => {
+      if (location.hash === "#learning")
+        history.replaceState(null, "", "#game");
+      choose(tab.dataset.game);
+      tab.focus({ preventScroll: true });
+      $("game").scrollIntoView({ block: "center" });
+    };
+  });
   band.onchange = () => {
     difficulty[id] = Number(band.value);
     start();
@@ -551,6 +563,8 @@ export function setupPlayground({
     if (
       id === "run" ||
       $("dialog").open ||
+      $("learning").contains(e.target) ||
+      e.target === $("why") ||
       e.target.tagName === "SELECT" ||
       e.ctrlKey ||
       e.metaKey ||

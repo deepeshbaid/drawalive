@@ -1,5 +1,6 @@
 import "./style.css";
 import "./learn.css";
+import "./about.css";
 import { setupPlayground } from "./learn";
 import {
   createIcons,
@@ -24,6 +25,8 @@ import {
   Route,
   Copy,
   Lightbulb,
+  ArrowDown,
+  ArrowRight,
 } from "lucide";
 import {
   $,
@@ -60,6 +63,8 @@ createIcons({
     Route,
     Copy,
     Lightbulb,
+    ArrowDown,
+    ArrowRight,
   },
 });
 const paper = $("paper"),
@@ -122,6 +127,10 @@ function refresh() {
     c.drawImage(paper, ...b, (160 - w) / 2, 155 - h, w, h);
   }
   $("undo").disabled = !undos.length;
+  const little = $("littleHero").getContext("2d");
+  little.clearRect(0, 0, 480, 480);
+  little.drawImage(hero, 0, 0);
+  $("littleHero").hidden = !hasInk;
   playground?.updateHero();
 }
 function setInk(i) {
@@ -376,6 +385,8 @@ function key(k) {
 addEventListener("keydown", (e) => {
   if (
     $("dialog").open ||
+    $("learning").contains(e.target) ||
+    e.target === $("why") ||
     ["INPUT", "SELECT"].includes(e.target.tagName) ||
     $("runner").hidden
   )
@@ -415,6 +426,7 @@ $("sound").onclick = () => {
   $("sound").setAttribute("aria-pressed", sound);
   notice(sound ? "Sound on" : "Sound off");
 };
+$("why").onclick = pause;
 $("guide").onclick = () => {
   pause();
   modal(
