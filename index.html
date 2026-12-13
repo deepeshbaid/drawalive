@@ -20,9 +20,19 @@
           <button id="guide">
             <i data-lucide="circle-help"></i>How to play</button
           ><button
+            id="music"
+            class="outline"
+            data-music
+            aria-label="Background music"
+            aria-pressed="false"
+          >
+            <i data-lucide="music"></i><span>Music off</span>
+          </button>
+          <button
             id="sound"
             class="icon"
-            aria-label="Toggle sound"
+            aria-label="Game sound effects"
+            title="Game sound effects"
             aria-pressed="true"
           >
             <i data-lucide="volume-2"></i></button
@@ -52,6 +62,54 @@
               ><button id="clear"><i data-lucide="trash-2"></i>Clear</button>
             </div>
           </div>
+          <div id="drawingTools" role="group" aria-label="Drawing tools">
+            <button data-tool="pen"><i data-lucide="pencil"></i>Pen</button>
+            <button data-tool="shape">
+              <i data-lucide="shapes"></i>Shapes
+            </button>
+            <button data-tool="fill">
+              <i data-lucide="paint-bucket"></i>Fill
+            </button>
+            <button data-tool="erase" id="erase">
+              <i data-lucide="eraser"></i>Erase
+            </button>
+          </div>
+          <div id="shapes" hidden>
+            <div class="geometry">
+              <button
+                data-shape="oval"
+                title="Circle or oval"
+                aria-label="Circle or oval"
+              >
+                <i data-lucide="circle"></i></button
+              ><button
+                data-shape="rect"
+                title="Square or rectangle"
+                aria-label="Square or rectangle"
+              >
+                <i data-lucide="square"></i></button
+              ><button
+                data-shape="triangle"
+                title="Triangle"
+                aria-label="Triangle"
+              >
+                <i data-lucide="triangle"></i></button
+              ><button data-shape="star" title="Star" aria-label="Star">
+                <i data-lucide="star"></i></button
+              ><button data-shape="heart" title="Heart" aria-label="Heart">
+                <i data-lucide="heart"></i></button
+              ><button data-shape="line" title="Line" aria-label="Line">
+                <i data-lucide="minus"></i>
+              </button>
+            </div>
+            <div class="row between">
+              <span id="shapeHint"></span
+              ><label><input type="checkbox" id="solid" />Solid</label>
+            </div>
+          </div>
+          <p id="paintHint" hidden>
+            Pick a colour and tap inside a closed shape.
+          </p>
           <div class="paper">
             <canvas
               id="paper"
@@ -67,8 +125,17 @@
               <i data-lucide="shuffle"></i>
             </button>
           </div>
-          <div class="palette row between" id="palette"></div>
-          <div class="row pen">
+          <div class="row colourBar">
+            <div class="palette row between" id="palette"></div>
+            <label id="pickColour" title="More colours"
+              ><input
+                type="color"
+                id="customColour"
+                aria-label="More colours"
+                value="#408ee5" /><i data-lucide="pipette"></i
+            ></label>
+          </div>
+          <div class="row pen" id="weight">
             <i data-lucide="brush"></i
             ><input
               id="size"
@@ -77,9 +144,8 @@
               min="3"
               max="48"
               value="12"
-            /><button id="erase" aria-pressed="false">
-              <i data-lucide="eraser"></i>Eraser
-            </button>
+            />
+            <output for="size" id="brushSize">12 px</output>
           </div>
           <div class="row inputs">
             <button id="draw" class="outline">
@@ -88,6 +154,9 @@
               <i data-lucide="image-up"></i>Upload
             </button>
           </div>
+          <button id="boost" class="outline">
+            <i data-lucide="sparkles"></i>AI enhance
+          </button>
           <input
             type="file"
             id="file"
@@ -109,7 +178,14 @@
               ><button id="edit" title="Edit level">
                 <i data-lucide="hammer"></i><span>Edit level</span>
               </button>
-              <button id="expand" aria-pressed="false">
+              <button
+                id="bigMusic"
+                data-music
+                aria-pressed="false"
+                aria-label="Background music"
+              >
+                <i data-lucide="music"></i><span>Music off</span></button
+              ><button id="expand" aria-pressed="false">
                 <i data-lucide="maximize"></i><span>Big screen</span>
               </button>
             </div>

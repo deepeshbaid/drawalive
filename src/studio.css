@@ -1,0 +1,290 @@
+#music,
+#bigMusic {
+  background: #ece8ff;
+}
+#music {
+  min-width: 121px;
+}
+#bigMusic {
+  display: none;
+}
+.big #bigMusic {
+  display: inline-flex;
+  padding: 6px 9px;
+  border: 2px solid var(--line);
+  border-radius: 11px;
+}
+#music[aria-pressed="true"],
+#bigMusic[aria-pressed="true"] {
+  background: #91e6c9;
+}
+#sound[aria-pressed="false"],
+button[data-music][aria-pressed="false"] {
+  position: relative;
+}
+#sound[aria-pressed="false"]:after,
+button[data-music][aria-pressed="false"]:after {
+  content: "";
+  position: absolute;
+  width: 23px;
+  height: 2px;
+  rotate: -47deg;
+  background: var(--line);
+  box-shadow: 0 1px 0 #fff;
+}
+#music[aria-pressed="false"]:after {
+  left: 15px;
+}
+#bigMusic[aria-pressed="false"]:after {
+  left: 6px;
+}
+#drawingTools,
+.geometry,
+#styles {
+  display: flex;
+  gap: 5px;
+}
+#drawingTools {
+  margin: 0 auto 10px;
+}
+#drawingTools button,
+.geometry button,
+#styles button {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 850;
+  padding: 5px 3px;
+  background: #f3f0ff;
+  border: 1.5px solid #ded8f7;
+  border-radius: 10px;
+  min-height: 36px;
+}
+#drawingTools [data-tool="shape"] {
+  flex: 1.3;
+}
+#drawingTools button[aria-pressed="true"],
+.geometry button[aria-pressed="true"],
+#styles button[aria-pressed="true"] {
+  background: var(--violet);
+  border-color: var(--line);
+  color: white;
+}
+#drawingTools button svg {
+  width: 16px;
+}
+#drawingTools button:hover,
+.geometry button:hover,
+#styles button:hover {
+  border-color: var(--line);
+}
+#shapes,
+#paintHint {
+  margin: 0 auto 11px;
+  font-size: 13px;
+  line-height: 1.2;
+  color: #504966;
+}
+#shapes .row {
+  margin-top: 7px;
+  gap: 6px;
+}
+#shapes label {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 14px;
+  color: var(--line);
+  font-weight: 900;
+}
+#solid {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--violet);
+}
+#paintHint {
+  text-align: center;
+}
+#weight {
+  margin: 0 auto 13px;
+}
+.colourBar {
+  gap: 10px;
+  max-width: 390px;
+  margin: auto;
+}
+.colourBar .palette {
+  flex: 1;
+  min-width: 0;
+  margin: 14px 0;
+}
+.colourBar .palette button {
+  width: 11.6%;
+}
+#pickColour {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 10%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: conic-gradient(
+    #ff95aa,
+    #ffeb82,
+    #8fe5ba,
+    #93d8ff,
+    #b293ff,
+    #ff95aa
+  );
+}
+#pickColour svg {
+  height: 61%;
+  width: 61%;
+  stroke-width: 2.75;
+}
+#pickColour.selected {
+  background: var(--colour);
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 4px var(--violet);
+}
+#pickColour.selected svg {
+  filter: drop-shadow(0 0 2px white);
+}
+#pickColour:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+#customColour {
+  cursor: pointer;
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#brushSize {
+  font-size: 14px;
+  min-width: 39px;
+  text-align: right;
+}
+
+#boost {
+  width: 100%;
+  background: linear-gradient(105deg, #e1dbff, #ffd8eb 70%, #ffe3b4);
+  margin: 13px auto 2px;
+  font:
+    600 17px Fredoka,
+    sans-serif;
+}
+#boost:hover {
+  color: #4330a2;
+}
+#drawingTools,
+#shapes,
+#paintHint,
+#weight,
+.sheet:first-child .inputs {
+  max-width: 390px;
+  margin-inline: auto;
+}
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.comparison figure {
+  margin: 0;
+  font-weight: 900;
+  text-align: center;
+}
+.comparison canvas {
+  border: 2px solid #dbd5f0;
+  border-radius: 14px;
+  background: radial-gradient(#d8d2ea 1px, transparent 1px) #f4f2ff;
+  background-size: 13px 13px;
+  touch-action: auto;
+  margin-bottom: 5px;
+}
+#styleNote {
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 1100px) {
+  #drawingTools button {
+    flex-direction: column;
+    font-size: 12px;
+  }
+}
+@media (max-width: 810px) {
+  #music {
+    min-width: 36px;
+  }
+  #music[aria-pressed="false"]:after {
+    left: 6px;
+  }
+}
+@media (max-width: 620px) {
+  #music span {
+    display: none;
+  }
+  #music {
+    min-width: 34px;
+  }
+  #music[aria-pressed="false"]:after {
+    left: 4px;
+  }
+}
+@media (max-width: 540px) {
+  #music {
+    width: 34px;
+  }
+  #styles button {
+    font-size: 12px;
+  }
+  #useBoost {
+    min-width: auto;
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 355px) {
+  .nav {
+    gap: 3px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand span {
+    width: 27px;
+    height: 27px;
+    margin-right: 5px;
+  }
+  #useBoost {
+    font-size: 15px;
+    padding: 6px;
+  }
+}
+@container (max-width:800px) {
+  #bigMusic span {
+    display: none;
+  }
+  .big #bigMusic {
+    padding: 5px;
+  }
+  #bigMusic[aria-pressed="false"]:after {
+    left: 2px;
+    width: 19px;
+  }
+}
+@container (max-width:430px) {
+  .big .bar h2 {
+    display: none;
+  }
+  .big .bar > .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

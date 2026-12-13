@@ -1,4 +1,8 @@
 import "./style.css";
+import "./studio.css";
+import { music } from "./music";
+import { enhance } from "./boost";
+import { drawingTools } from "./tools";
 import "./learn.css";
 import "./about.css";
 import { setupPlayground } from "./learn";
@@ -26,6 +30,17 @@ import {
   Copy,
   Lightbulb,
   ArrowDown,
+  Music,
+  Shapes,
+  Pipette,
+  PaintBucket,
+  Circle,
+  Square,
+  Triangle,
+  Star,
+  Heart,
+  Minus,
+  Sparkles,
   ArrowRight,
 } from "lucide";
 import {
@@ -38,7 +53,7 @@ import {
   fileData,
   clamp,
 } from "./util";
-import { starter, render, inks, scene } from "./art";
+import { starter, render, scene } from "./art";
 import { bounds, cutPaper, worlds, validate, tick, fresh } from "./game";
 createIcons({
   icons: {
@@ -64,6 +79,17 @@ createIcons({
     Copy,
     Lightbulb,
     ArrowDown,
+    Music,
+    Shapes,
+    Pipette,
+    PaintBucket,
+    Circle,
+    Square,
+    Triangle,
+    Star,
+    Heart,
+    Minus,
+    Sparkles,
     ArrowRight,
   },
 });
@@ -85,13 +111,10 @@ let level = 0,
   two = false,
   active = false,
   editing = false,
-  ink = 0,
-  eraser = false,
   mark = 0,
   hasInk = false,
   ghost = null,
   origin = null,
-  drawing = false,
   state = fresh(),
   audio,
   sound = true,
@@ -111,8 +134,8 @@ function tone(hz, d = 0.1, delay = 0) {
   osc.start(at);
   osc.stop(at + d);
 }
-function remember() {
-  undos.push(pad.getImageData(0, 0, 600, 500));
+function remember(before = pad.getImageData(0, 0, 600, 500)) {
+  undos.push(before);
   if (undos.length > 16) undos.shift();
 }
 function refresh() {
@@ -120,6 +143,7 @@ function refresh() {
   const c = hero.getContext("2d");
   c.clearRect(0, 0, 160, 160);
   hasInk = !!b;
+  $("boost").disabled = !hasInk;
   if (b) {
     const ratio = 150 / Math.max(b[2], b[3]),
       w = b[2] * ratio,
@@ -133,25 +157,6 @@ function refresh() {
   $("littleHero").hidden = !hasInk;
   playground?.updateHero();
 }
-function setInk(i) {
-  ink = i;
-  eraser = false;
-  $("erase").setAttribute("aria-pressed", "false");
-  Array.from($("palette").children).forEach((b, j) =>
-    b.setAttribute("aria-pressed", String(i === j)),
-  );
-}
-inks.forEach((color, i) => {
-  const b = document.createElement("button");
-  b.setAttribute(
-    "aria-label",
-    ["Black", "Orange", "Yellow", "Pink", "Green", "Purple", "White"][i],
-  );
-  b.style.background = color;
-  b.onclick = () => setInk(i);
-  $("palette").append(b);
-});
-setInk(0);
 const xy = (e, node, w, h) => {
   const r = node.getBoundingClientRect();
   return [
@@ -159,37 +164,17 @@ const xy = (e, node, w, h) => {
     ((e.clientY - r.top) * h) / r.height,
   ];
 };
-paper.onpointerdown = (e) => {
-  if (drawing) return;
+const resetTools = drawingTools(pad, { pause, refresh, remember, xy });
+$("boost").onclick = () => {
+  if (!hasInk) return;
   pause();
-  remember();
-  paper.setPointerCapture(e.pointerId);
-  drawing = true;
-  pad.beginPath();
-  pad.moveTo(...xy(e, paper, 600, 500));
-  paint(e);
-};
-function paint(e) {
-  if (!drawing) return;
-  pad.lineCap = pad.lineJoin = "round";
-  pad.strokeStyle = inks[ink];
-  pad.lineWidth = +$("size").value;
-  pad.globalCompositeOperation = eraser ? "destination-out" : "source-over";
-  const [x, y] = xy(e, paper, 600, 500);
-  pad.lineTo(x + 0.05, y);
-  pad.stroke();
-  pad.beginPath();
-  pad.moveTo(x, y);
-}
-paper.onpointermove = paint;
-paper.onlostpointercapture = () => {
-  drawing = false;
-  pad.globalCompositeOperation = "source-over";
-  refresh();
-};
-$("erase").onclick = () => {
-  eraser = !eraser;
-  $("erase").setAttribute("aria-pressed", eraser);
+  enhance(pad, (canvas) => {
+    remember();
+    pad.clearRect(0, 0, 600, 500);
+    pad.drawImage(canvas, 0, 0);
+    refresh();
+    notice("Hero updated! Use Undo to get the original back.");
+  });
 };
 $("undo").onclick = () => {
   if (undos.length) {
@@ -206,7 +191,7 @@ $("shuffle").onclick = () => {
 $("draw").onclick = $("clear").onclick = () => {
   remember();
   pad.clearRect(0, 0, 600, 500);
-  setInk(0);
+  resetTools();
   refresh();
   reset();
   notice("Draw on the dotted paper. Your hero will appear in the game.");
@@ -305,7 +290,9 @@ function pause() {
 function wakeAudio() {
   if (!audio && window.AudioContext) audio = new AudioContext();
   audio?.resume();
+  return audio;
 }
+music(wakeAudio);
 function play() {
   if (editing) {
     editing = false;
@@ -424,13 +411,13 @@ document.querySelectorAll("[data-key]").forEach((b) => {
 $("sound").onclick = () => {
   sound = !sound;
   $("sound").setAttribute("aria-pressed", sound);
-  notice(sound ? "Sound on" : "Sound off");
+  notice(sound ? "Game effects on" : "Game effects off");
 };
 $("why").onclick = pause;
 $("guide").onclick = () => {
   pause();
   modal(
-    "<h2>From paper to playground</h2><ol><li>Play with the cat, shuffle for another starter, or choose Draw new. You can also upload a photo of an original drawing on light paper.</li><li>Choose Star Run, Number Hop, Times Trail, Star Maze or Twin Hunt. Big screen opens just the playground. Use Exit or Esc to return.</li><li>In the maths games, choose an answer or use the arrow keys and Enter. Try Hint and choose a difficulty below the game. Finish a maths or puzzle round to save a badge with your drawing. In Star Maze, collect the stars in order with the arrows or swipe. In Twin Hunt, match the symbols on your heroes.</li><li>In Star Run, move with ← and →. Jump with Space or ↑. On a phone, hold a direction and tap Jump with your other thumb.</li><li>Collect all three stars and run to the pink flag. A fall keeps your stars.</li><li>Use Edit level to draw extra platforms. Switch to 2 players for a friend on the same keyboard using A, D and W.</li><li>Save game downloads a playable HTML file with the drawing and levels. Share it only if you have permission to share the artwork.</li></ol>",
+    "<h2>From paper to playground</h2><ol><li>Play with the cat, shuffle for another starter, or choose Draw new. You can also upload a photo of an original drawing on light paper.</li><li>Pick Shapes to stamp or drag a shape. Check Solid for a filled shape, or choose Fill, pick a colour and tap inside an outline. Use AI enhance to preview a local cleanup or sticker. Undo reverses your last edit.</li><li>Tap the music note to play or stop the tune. The speaker controls game effects separately.</li><li>Choose Star Run, Number Hop, Times Trail, Star Maze or Twin Hunt. Big screen opens just the playground. Use Exit or Esc to return.</li><li>In the maths games, choose an answer or use the arrow keys and Enter. Try Hint and choose a difficulty below the game. Finish a maths or puzzle round to save a badge with your drawing. In Star Maze, collect the stars in order with the arrows or swipe. In Twin Hunt, match the symbols on your heroes.</li><li>In Star Run, move with ← and →. Jump with Space or ↑. On a phone, hold a direction and tap Jump with your other thumb.</li><li>Collect all three stars and run to the pink flag. A fall keeps your stars.</li><li>Use Edit level to draw extra platforms. Switch to 2 players for a friend on the same keyboard using A, D and W.</li><li>Save game downloads a playable HTML file with the drawing and levels. Share it only if you have permission to share the artwork.</li></ol>",
   );
 };
 $("share").onclick = () => {
