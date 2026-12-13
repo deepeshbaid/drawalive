@@ -30,7 +30,7 @@ GitHub Actions repeats unit tests, the production build and Playwright checks fo
 
 **Understand and plan.** The follow-up request was to let a child practise maths and puzzles with their own character, including on a large display. We chose untimed rounds, three levels per game, a useful hint after incorrect maths answers and a locally generated keepsake. No learning outcomes have been measured.
 
-**Build and test.** Codex added [problem and puzzle generation](src/puzzles.js), [game interactions](src/learn.js), [responsive layouts](src/learn.css) and [PNG badges](src/badge.js). Maze generation builds a spanning tree and places stars on the route to the far corner. The current suite has 14 unit checks and 8 browser scenarios. [Generation tests](test/puzzles.test.js) check question ranges, choices, pairing, reachability and routes. [Playwright](test/learn.spec.js) finishes games, retries a mistake, downloads a badge and reopens a hand-drawn hero in an offline maths game.
+**Build and test.** Codex added [problem and puzzle generation](src/puzzles.js), [game interactions](src/learn.js), [responsive layouts](src/learn.css) and [PNG badges](src/badge.js). Maze generation builds a spanning tree and places stars on the route to the far corner. The current suite has 19 unit checks and 12 browser scenarios. [Generation tests](test/puzzles.test.js) check question ranges, choices, pairing, reachability and routes. [Playwright](test/learn.spec.js) finishes games, retries a mistake, downloads a badge and reopens a hand-drawn hero in an offline maths game.
 
 **Review.** Initial big-screen checks exposed vertical overflow on 1080p and 4K displays. After adjusting scaling, Codex measured all five games at twelve simulated viewport sizes and inspected screenshots. Tests cover a browser with fullscreen disabled. Device mirroring, physical TVs and real children were not tested.
 
@@ -39,6 +39,18 @@ GitHub Actions repeats unit tests, the production build and Playwright checks fo
 ## Explaining the games to families
 
 Codex added a [family guide](https://deepeshbaid.github.io/drawalive/#learning) with an example counting question, a live copy of the drawing and five choices linking practice skills to gameplay. The [browser test](test/about.spec.js) checks drawing updates, navigation, mobile width, preserving the current maths hint and pausing Star Run. The guide was inspected in [desktop](docs/learning.png) and [phone](docs/phone.png) layouts and opened from an offline game file. These checks verify app behaviour. The examples describe practice opportunities without claiming measured educational benefits.
+
+## Drawing studio and music
+
+**Understand and plan.** The goal was to make a character easier to draw, provide optional AI enhancement and add music the player can stop. The design keeps artwork local and asks before replacing a sketch.
+
+**Build.** Codex implemented [touch and pointer tools](src/tools.js), [region fill and cleanup](src/ink.js), an [enhancement preview](src/boost.js) and an [original 16-bar tune](src/music.js). The note button controls a Web Audio loop independently of the game effects. The paint bucket visits four-connected pixels and refuses to flood the open transparent background.
+
+**Runtime model.** A [training script](scripts/train.js) generated 360,000 synthetic patches of edges, corners, strokes and curves with noise. The [small neural network](src/network.js) uses 25 inputs, 12 hidden units, one output and [325 learned parameters](src/ink-model.json). It estimates clean centre coverage from a 5 × 5 window. A separate seeded set of 20,000 generated examples gave mean squared error of 0.02388 for the noisy centre and 0.00939 for the prediction. The metric describes synthetic patches only. No children's drawings were used in training or evaluation. The colouring and sticker styles use deterministic canvas operations.
+
+**Test and review.** [Unit checks](test/studio.test.js) cover containment, colour replacement, synthetic edges and the audio signal. [Browser checks](test/studio.spec.js) exercise shapes, colour picking, touch emulation, preview, undo, a saved hero with networking disabled, and music switching in big-screen mode. They caught an invalid ellipse call. The undo check requires exact alpha and allows one unit of rounding for translucent RGB values. The offline check compares every channel to an independent PNG decode. No physical speaker or touchscreen testing was performed.
+
+**Document, ship and automate.** See the [robot preview](docs/enhance.png) and [drawing instructions](README.md). The Pages workflow includes the new tests and bundles the weights into the offline release.
 
 ## Model record
 

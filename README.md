@@ -14,6 +14,17 @@ DrawAlive turns an original sketch into the hero of five games. Draw on the pad,
 4. In Edit level drag to add a platform. Two players can share a keyboard with arrows for P1 and A, D and W for P2.
 5. Use **Save game** in the production build. Open the resulting HTML in a desktop browser to play with the drawing and levels offline. Only open files from trusted people.
 
+## Make a hero and add music
+
+1. Select **Draw new → Shapes**. Tap to stamp a shape or drag to size it. An oval, rectangle, triangle, star, heart and straight line are available. Check **Solid** to fill a shape as you draw it.
+2. Select **Fill**, pick a swatch or the rainbow colour picker, and tap inside an outline. Close any gaps first. A tap on the open transparent background leaves it clear so the game can cut out the character.
+3. Open **AI enhance** to compare your original with a preview. **Clean lines** uses a small neural network running in your browser to smooth local edges. **Colour in** adds colours to closed, empty areas. **Sticker** adds shading and a white border. These last two effects use drawing algorithms. Try Undo if you change your mind.
+4. Toggle the music note for an original looping tune. Music starts off and stops while the tab is hidden. The speaker controls game sounds separately. Big screen has its own music switch.
+
+![A robot drawn using the shapes and pen, with the local sticker preview](docs/enhance.png)
+
+The model uses synthetic training examples and works offline in saved games. It only works on local edge detail. It may soften fine strokes or have little effect on clean shapes. It cannot invent missing details. To reproduce the weights and synthetic evaluation, run `node scripts/train.js` and `npm run format`. The model comes bundled with the app, so training is optional.
+
 ## Learn with your hero
 
 Open [How kids learn](https://deepeshbaid.github.io/drawalive/#learning) to see your drawing in a counting activity you can try together. Choose a skill there to open its game, or pick a game above the playground. **Big screen** fills the browser and requests fullscreen where supported. Choose Exit or press Esc to get back to the drawing pad. For a TV or projector, mirror or connect a computer and use the computer keyboard. The app has no built-in casting or TV remote integration.
