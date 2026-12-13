@@ -1,4 +1,6 @@
 import "./style.css";
+import "./learn.css";
+import { setupPlayground } from "./learn";
 import {
   createIcons,
   PencilLine,
@@ -15,6 +17,13 @@ import {
   Users,
   Hammer,
   RotateCcw,
+  Maximize,
+  Flag,
+  Calculator,
+  X,
+  Route,
+  Copy,
+  Lightbulb,
 } from "lucide";
 import {
   $,
@@ -44,6 +53,13 @@ createIcons({
     Users,
     Hammer,
     RotateCcw,
+    Maximize,
+    Flag,
+    Calculator,
+    X,
+    Route,
+    Copy,
+    Lightbulb,
   },
 });
 const paper = $("paper"),
@@ -51,11 +67,14 @@ const paper = $("paper"),
   hero = document.createElement("canvas"),
   world = $("world"),
   ctx = world.getContext("2d");
-hero.width = hero.height = 160;
+// Use logical sprite coordinates at triple resolution for large displays and badges.
+hero.width = hero.height = 480;
+hero.getContext("2d").scale(3, 3);
 ctx.scale(2, 2);
 const previews = worlds.map(scene),
   keys = new Set(),
   undos = [];
+let playground;
 let level = 0,
   custom = [[], [], []],
   two = false,
@@ -103,6 +122,7 @@ function refresh() {
     c.drawImage(paper, ...b, (160 - w) / 2, 155 - h, w, h);
   }
   $("undo").disabled = !undos.length;
+  playground?.updateHero();
 }
 function setInk(i) {
   ink = i;
@@ -273,6 +293,10 @@ function pause() {
   keys.clear();
   controls();
 }
+function wakeAudio() {
+  if (!audio && window.AudioContext) audio = new AudioContext();
+  audio?.resume();
+}
 function play() {
   if (editing) {
     editing = false;
@@ -283,8 +307,7 @@ function play() {
     notice("Draw a hero first, or press shuffle for a starter.");
     return;
   }
-  if (!audio && window.AudioContext) audio = new AudioContext();
-  audio?.resume();
+  wakeAudio();
   if (state.won) {
     level = (level + 1) % 3;
     reset();
@@ -293,7 +316,8 @@ function play() {
   controls();
   world.focus({ preventScroll: true });
   tone(392);
-  if (innerWidth < 810) $("game").scrollIntoView({ block: "center" });
+  if (innerWidth < 810 && !document.body.classList.contains("big"))
+    $("game").scrollIntoView({ block: "center" });
 }
 $("go").onclick = () => (active ? pause() : play());
 $("co").onclick = () => {
@@ -350,7 +374,12 @@ function key(k) {
   if (active) keys.add(k);
 }
 addEventListener("keydown", (e) => {
-  if ($("dialog").open || e.target.tagName === "INPUT") return;
+  if (
+    $("dialog").open ||
+    ["INPUT", "SELECT"].includes(e.target.tagName) ||
+    $("runner").hidden
+  )
+    return;
   if (e.code === "Escape") {
     pause();
     return;
@@ -389,18 +418,32 @@ $("sound").onclick = () => {
 $("guide").onclick = () => {
   pause();
   modal(
-    "<h2>From paper to playground</h2><ol><li>Play with the cat, shuffle for another starter, or choose Draw new. You can also upload a photo of an original drawing on light paper.</li><li>Move with ← and →. Jump with Space or ↑. On a phone, hold a direction and tap Jump with your other thumb.</li><li>Collect all three stars and run to the pink flag. A fall keeps your stars.</li><li>Use Edit level to draw extra platforms. Switch to 2 players for a friend on the same keyboard using A, D and W.</li><li>Save game downloads a playable HTML file with the drawing and levels. Share it only if you have permission to share the artwork.</li></ol>",
+    "<h2>From paper to playground</h2><ol><li>Play with the cat, shuffle for another starter, or choose Draw new. You can also upload a photo of an original drawing on light paper.</li><li>Choose Star Run, Number Hop, Times Trail, Star Maze or Twin Hunt. Big screen opens just the playground. Use Exit or Esc to return.</li><li>In the maths games, choose an answer or use the arrow keys and Enter. Try Hint and choose a difficulty below the game. Finish a maths or puzzle round to save a badge with your drawing. In Star Maze, collect the stars in order with the arrows or swipe. In Twin Hunt, match the symbols on your heroes.</li><li>In Star Run, move with ← and →. Jump with Space or ↑. On a phone, hold a direction and tap Jump with your other thumb.</li><li>Collect all three stars and run to the pink flag. A fall keeps your stars.</li><li>Use Edit level to draw extra platforms. Switch to 2 players for a friend on the same keyboard using A, D and W.</li><li>Save game downloads a playable HTML file with the drawing and levels. Share it only if you have permission to share the artwork.</li></ol>",
   );
 };
 $("share").onclick = () => {
   pause();
   if (!hasInk) return notice("Draw a hero to save a game.");
-  standalone({ level, custom, two, drawing: paper.toDataURL() }, "DrawAlive");
-  notice("Your game file includes the drawing and all three worlds.");
+  standalone(
+    {
+      level,
+      custom,
+      two,
+      ...playground.selection(),
+      drawing: paper.toDataURL(),
+    },
+    "DrawAlive",
+  );
+  notice("Your game file includes your hero and all five games.");
 };
 let oldClock = "",
   oldScore = -1;
 function frame(t) {
+  if ($("runner").hidden) {
+    then = t;
+    requestAnimationFrame(frame);
+    return;
+  }
   acc += Math.min(90, t - then);
   then = t;
   while (acc >= 1000 / 60) {
@@ -467,4 +510,17 @@ if (snapshot) {
 }
 refresh();
 reset();
+playground = setupPlayground({
+  hero,
+  hasInk: () => hasInk,
+  tone,
+  wakeAudio,
+  snapshot,
+  stopRun: () => {
+    if (editing) {
+      editing = false;
+      reset();
+    } else pause();
+  },
+});
 requestAnimationFrame(frame);

@@ -32,7 +32,9 @@
     <main class="container">
       <section class="intro">
         <h1>Draw it. <em>Play it.</em></h1>
-        <p>Sketch a hero or upload a drawing. Then jump into its world!</p>
+        <p>
+          Draw a hero, then take it on an adventure through maths and puzzles!
+        </p>
       </section>
       <div class="workbench">
         <section class="sheet">
@@ -91,43 +93,96 @@
           <div class="row between bar">
             <h2><span>2</span>Playground</h2>
             <div class="row">
-              <button class="mode" id="co" aria-pressed="false">
+              <button
+                class="mode"
+                title="Switch players"
+                id="co"
+                aria-pressed="false"
+              >
                 <i data-lucide="users"></i><span>1 player</span></button
-              ><button id="edit">
+              ><button id="edit" title="Edit level">
                 <i data-lucide="hammer"></i><span>Edit level</span>
+              </button>
+              <button id="expand" aria-pressed="false">
+                <i data-lucide="maximize"></i><span>Big screen</span>
               </button>
             </div>
           </div>
-          <div class="screen">
-            <canvas
-              id="world"
-              width="1600"
-              height="920"
-              tabindex="0"
-              aria-label="Collect three stars and reach the flag. Use arrow keys to move and space to jump."
-            ></canvas>
-            <div id="score">★ 0 / 3</div>
-            <div id="clock">0:00</div>
-            <div id="outcome" hidden></div>
-          </div>
-          <div class="row between control">
-            <button id="go" class="primary">▶ Play now</button>
-            <div class="row keys">
-              <button data-key="ArrowLeft" aria-label="Move left">←</button
-              ><button data-key="ArrowRight" aria-label="Move right">→</button
-              ><button data-key="Space" aria-label="Jump">↑ Jump</button>
-            </div>
-            <button id="reset" class="icon" aria-label="Restart level">
-              <i data-lucide="rotate-ccw"></i>
+          <div id="games" role="group" aria-label="Choose a game">
+            <button data-game="run" aria-pressed="true">
+              <i data-lucide="flag"></i>Star Run
+            </button>
+            <button data-game="hop">
+              <i data-lucide="calculator"></i>Number Hop
+            </button>
+            <button data-game="times">
+              <i data-lucide="x"></i>Times Trail
+            </button>
+            <button data-game="maze">
+              <i data-lucide="route"></i>Star Maze
+            </button>
+            <button data-game="pairs">
+              <i data-lucide="copy"></i>Twin Hunt
             </button>
           </div>
-          <p id="tip" aria-live="polite">
-            Collect all 3 stars, then reach the flag. Move with ← → and jump
-            with Space.
-          </p>
-          <div id="builder" hidden>
-            <button id="remove">Undo platform</button
-            ><button id="wipe">Clear platforms</button>
+          <div id="runner">
+            <div class="screen">
+              <canvas
+                id="world"
+                width="1600"
+                height="920"
+                tabindex="0"
+                aria-label="Collect three stars and reach the flag. Use arrow keys to move and space to jump."
+              ></canvas>
+              <div id="score">★ 0 / 3</div>
+              <div id="clock">0:00</div>
+              <div id="outcome" hidden></div>
+            </div>
+            <div class="row between control">
+              <button id="go" class="primary">▶ Play now</button>
+              <div class="row keys">
+                <button data-key="ArrowLeft" aria-label="Move left">←</button
+                ><button data-key="ArrowRight" aria-label="Move right">→</button
+                ><button data-key="Space" aria-label="Jump">↑ Jump</button>
+              </div>
+              <button id="reset" class="icon" aria-label="Restart level">
+                <i data-lucide="rotate-ccw"></i>
+              </button>
+            </div>
+            <p id="tip" aria-live="polite">
+              Collect all 3 stars, then reach the flag. Move with ← → and jump
+              with Space.
+            </p>
+            <div id="builder" hidden>
+              <button id="remove">Undo platform</button
+              ><button id="wipe">Clear platforms</button>
+            </div>
+          </div>
+          <div id="learn" hidden>
+            <div class="arena">
+              <canvas
+                id="scenery"
+                width="1600"
+                height="920"
+                aria-hidden="true"
+              ></canvas>
+              <div class="progress" id="progress" aria-live="polite"></div>
+              <button id="hint"><i data-lucide="lightbulb"></i>Hint</button>
+              <div id="board"></div>
+              <div id="result" hidden></div>
+            </div>
+            <div class="row between settings">
+              <select id="band" aria-label="Difficulty"></select>
+              <p id="feedback" role="status"></p>
+              <button
+                id="again"
+                class="icon"
+                aria-label="New round"
+                title="New round"
+              >
+                <i data-lucide="rotate-ccw"></i>
+              </button>
+            </div>
           </div>
         </section>
       </div>
